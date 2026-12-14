@@ -13,7 +13,6 @@ import br.com.lucas.controlerestauranteapi.repository.ItemPedidoRepository;
 import br.com.lucas.controlerestauranteapi.repository.PedidoRepository;
 import br.com.lucas.controlerestauranteapi.repository.ProdutoRepository;
 import jakarta.transaction.Transactional;
-import jdk.swing.interop.SwingInterOpUtils;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
