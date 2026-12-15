@@ -1,0 +1,55 @@
+
+services:
+  postgres:
+    image: postgres:18.7-bookworm
+    container_name: postgres-cafe
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: controle_restaurante
+    ports:
+      - "5433:5432"
+    volumes:
+      - cafe-postgres-data:/var/lib/postgresql
+    networks:
+      - cafe-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d controle_restaurante"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    image: cafe-du-lucas-api:1.0
+    container_name: cafe-api
+    restart: unless-stopped
+    environment:
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/controle_restaurante
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - cafe-network
+
+  frontend:
+    image: cafe-du-lucas-front:1.0
+    container_name: cafe-front
+    restart: unless-stopped
+    ports:
+      - "4200:80"
+    depends_on:
+      - api
+    networks:
+      - cafe-network
+
+volumes:
+  cafe-postgres-data:
+    external: true
+
+networks:
+  cafe-network:
+    external: true
