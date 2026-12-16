@@ -26,7 +26,7 @@ services:
     restart: unless-stopped
     environment:
       DB_PASSWORD: ${POSTGRES_PASSWORD}
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/controle_restaurante
+      SPRING_PROFILES_ACTIVE: docker
     ports:
       - "8080:8080"
     depends_on:
