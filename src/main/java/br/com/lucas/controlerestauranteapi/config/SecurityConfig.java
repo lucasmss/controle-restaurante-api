@@ -14,88 +14,70 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http) throws Exception {
 
         http
+                .csrf(AbstractHttpConfigurer::disable)
+
                 .authorizeHttpRequests(auth -> auth
 
                         // AUTENTICAÇÃO
                         .requestMatchers("/auth/**").permitAll()
 
-                        // USUÁRIOS - SOMENTE ADMIN
+                        // USUÁRIOS
                         .requestMatchers("/usuarios", "/usuarios/**")
                         .hasRole("ADMIN")
 
-                        // PRODUTOS - VISUALIZAÇÃO PARA TODOS
+                        // PRODUTOS
                         .requestMatchers(HttpMethod.GET,
-                                "/produtos",
-                                "/produtos/*"
-                        ).hasAnyRole("ADMIN", "ATENDENTE", "CAIXA")
+                                "/produtos", "/produtos/**")
+                        .hasAnyRole("ADMIN", "ATENDENTE", "CAIXA")
 
-                        // PRODUTOS - GERENCIAMENTO SOMENTE ADMIN
-                        .requestMatchers(HttpMethod.POST, "/produtos/**")
+                        .requestMatchers("/produtos/**")
                         .hasRole("ADMIN")
 
-                        .requestMatchers(HttpMethod.PUT, "/produtos/**")
-                        .hasRole("ADMIN")
-
-                        .requestMatchers(HttpMethod.DELETE, "/produtos/**")
-                        .hasRole("ADMIN")
-
-                        // MESAS - CONSULTA PARA TODOS
+                        // MESAS
                         .requestMatchers(HttpMethod.GET,
-                                "/mesas",
-                                "/mesas/*",
-                                "/mesa/*",
-                                "/mesas/*/consumo",
-                                "/mesas/disponiveis",
-                                "/mesas/consumos",
-                                "/mesas/*/consumos",
-                                "/mesas/*/pedidos"
-                        ).hasAnyRole("ADMIN", "ATENDENTE", "CAIXA")
+                                "/mesas", "/mesas/**", "/mesa/**")
+                        .hasAnyRole("ADMIN", "ATENDENTE", "CAIXA")
 
-                        // MESAS - CADASTRO SOMENTE ADMIN
                         .requestMatchers(HttpMethod.POST, "/mesas")
                         .hasRole("ADMIN")
 
-                        // MESAS - ATUALIZAÇÃO ADMIN E ATENDENTE
-                        .requestMatchers(HttpMethod.PUT, "/mesas/*")
+                        .requestMatchers(HttpMethod.PUT, "/mesas/**")
                         .hasAnyRole("ADMIN", "ATENDENTE")
 
-                        .requestMatchers(HttpMethod.DELETE, "/mesas/*")
+                        .requestMatchers(HttpMethod.DELETE, "/mesas/**")
                         .hasRole("ADMIN")
 
-                        // CONSUMOS - ABRIR CONSUMO
+                        // CONSUMOS
                         .requestMatchers(HttpMethod.POST, "/mesas/*/consumos")
                         .hasAnyRole("ADMIN", "ATENDENTE")
 
-                        // CONSUMOS - ATUALIZAR VALOR
                         .requestMatchers(HttpMethod.PUT, "/mesas/*/consumo")
                         .hasAnyRole("ADMIN", "ATENDENTE")
 
-                        // CONSUMOS - EXCLUIR
-                        .requestMatchers(HttpMethod.DELETE, "/consumos/*")
+                        .requestMatchers(HttpMethod.DELETE, "/consumos/**")
                         .hasRole("ADMIN")
 
-                        // PEDIDOS - CRIAR
+                        // PEDIDOS
                         .requestMatchers(HttpMethod.POST, "/consumos/*/pedidos")
                         .hasAnyRole("ADMIN", "ATENDENTE")
 
-                        // PEDIDOS - ATUALIZAR
                         .requestMatchers(HttpMethod.PUT,
                                 "/pedidos/pedido",
-                                "/itemPedido/*/atualizarItemPedido"
-                        ).hasAnyRole("ADMIN", "ATENDENTE")
-
-                        // PEDIDOS - REMOVER
-                        .requestMatchers(HttpMethod.DELETE, "/pedidos/*")
+                                "/itemPedido/*/atualizarItemPedido")
                         .hasAnyRole("ADMIN", "ATENDENTE")
 
-                        // PAGAMENTOS - ADMIN E CAIXA
+                        .requestMatchers(HttpMethod.DELETE, "/pedidos/**")
+                        .hasAnyRole("ADMIN", "ATENDENTE")
+
+                        // PAGAMENTOS
                         .requestMatchers(HttpMethod.POST, "/consumos/*/pagamento")
                         .hasAnyRole("ADMIN", "CAIXA")
 
-                        // DEMAIS ROTAS - QUALQUER USUÁRIO AUTENTICADO
+                        // DEMAIS ROTAS
                         .anyRequest().authenticated()
                 )
 
