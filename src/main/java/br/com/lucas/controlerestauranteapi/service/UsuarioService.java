@@ -8,6 +8,7 @@ import br.com.lucas.controlerestauranteapi.repository.UsuarioRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Locale;
 
 @Service
@@ -61,5 +62,9 @@ public class UsuarioService {
         usuario.setAtivo(true);
 
         return usuarioRepository.save(usuario);
+    }
+
+    public List<Usuario> buscarUsuarios(){
+        return usuarioRepository.findAll();
     }
 }
